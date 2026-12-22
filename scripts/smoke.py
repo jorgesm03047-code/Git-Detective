@@ -46,3 +46,10 @@ detail = request(f"{path}/commits/{commits[0]['sha']}")
 assert detail["commit"]["sha"] == commits[0]["sha"]
 assert detail["files"] and any(file["patch"] for file in detail["files"])
 print(f"OK: {record['commit_count']} commits, search, pagination and diff")
+snapshot = request(f"{path}/snapshot")
+assert [commit["sha"] for commit in snapshot] == [commit["sha"] for commit in commits]
+ranked = request(f"{path}/suspects", payload={"path": "README", "terms": "commit"})
+assert ranked and all(0 < item["score"] <= 100 and item["evidence"] for item in ranked)
+assert any("historial de README" in evidence for item in ranked for evidence in item["evidence"])
+request(f"{path}/suspects", expected=400, payload={"path": "../README", "terms": ""})
+print(f"OK: {len(ranked)} candidates with evidence and commit parent snapshot")

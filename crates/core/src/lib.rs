@@ -135,3 +135,6 @@ mod tests {
         assert!(!valid_sha("z".repeat(40).as_str()));
     }
 }
+
+mod investigation;
+pub use investigation::*;

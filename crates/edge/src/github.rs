@@ -204,3 +204,23 @@ async fn get<T: DeserializeOwned>(env: &Env, path: &str) -> Result<(T, bool), Ap
         }
     }
 }
+
+pub async fn touching(
+    env: &Env,
+    owner: &str,
+    repo: &str,
+    head: &str,
+    file: &str,
+) -> Result<std::collections::BTreeSet<String>, ApiError> {
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("path", file)
+        .append_pair("sha", head)
+        .append_pair("per_page", "100")
+        .finish();
+    let path = format!("/repos/{owner}/{repo}/commits?{query}");
+    match get::<Vec<Parent>>(env, &path).await {
+        Ok((commits, _)) => Ok(commits.into_iter().map(|commit| commit.sha).collect()),
+        Err(error) if error.1 == "empty_repository" => Ok(Default::default()),
+        Err(error) => Err(error),
+    }
+}

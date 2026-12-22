@@ -1,6 +1,6 @@
 # Git Detective
 
-Investiga regresiones explorando el historial de repositorios públicos de GitHub. El MVP importa metadatos, guarda una ventana de la rama predeterminada en PostgreSQL y permite buscar commits y examinar sus cambios.
+Investiga regresiones explorando el historial de repositorios públicos de GitHub. El MVP importa metadatos, guarda una ventana de la rama predeterminada en PostgreSQL y permite buscar commits, examinar sus cambios y documentar el origen de una regresión.
 
 ## Inicio local
 
@@ -39,12 +39,27 @@ Todas las rutas `/api/v1/*` requieren `Authorization: Bearer <ACCESS_TOKEN>`.
 | `GET /api/v1/repositories/{id}/commits?page=1&q=texto` | Busca en mensajes, autores y hashes de la ventana importada. |
 | `GET /api/v1/repositories/{id}/commits/{sha}?page=1` | Muestra padres, archivos y parches publicados por GitHub. |
 
+## Investigar una regresión
+
+Abre un repositorio sincronizado y despliega las herramientas dentro de **Investigación**.
+
+- **Commits sospechosos.** Introduce una ruta relativa exacta, términos del mensaje, o ambos. La señal de archivo vale 65 puntos, la coincidencia de todos los términos vale 20, y la posición en el historial añade hasta 15. La consulta de archivo usa GitHub y se cruza con la ventana importada. La puntuación es una heurística y la ruta no sigue renombramientos.
+- **Bisect asistido.** Carga las revisiones, elige un commit bueno y un descendiente malo. La herramienta examina las relaciones de padres, incluye ramas de merge y elige una revisión que divide el conjunto restante. Prueba el commit fuera de Git Detective y marca **Bueno**, **Malo** o **Indeterminado**. Si faltan ancestros en el rango, el inicio se bloquea. Si los resultados indeterminados impiden aislar una revisión, se muestran las posibilidades restantes. El método supone que el fallo persiste en los descendientes del cambio que lo introdujo.
+- **Informe.** Añade título, descripción, notas y conclusión. El Markdown incluye candidatos, evidencias, decisiones de bisect y resultado. El expediente y la sesión se guardan por repositorio en el navegador. Descarga el informe para compartirlo o conservarlo fuera del navegador.
+
+Las rutas de investigación requieren el mismo token del espacio.
+
+| Método y ruta | Resultado |
+|---|---|
+| `POST /api/v1/repositories/{id}/suspects` | Clasifica candidatos con `{"path":"src/lib.rs","terms":"parser"}`. |
+| `GET /api/v1/repositories/{id}/snapshot` | Devuelve hasta 100 commits importados con sus relaciones de padres para el bisect. |
+
 ## Arquitectura y alcance
 
 - `detective-core` comparte contratos y validación. `detective-edge` conecta el evento HTTP de Workers con el router Axum, sin abrir un servidor TCP de Axum. `detective-web` ejecuta Leptos en el navegador y Wrangler sirve sus recursos estáticos.
 - PostgreSQL conserva la ventana actual y el estado de sincronización. Cron reclama un repositorio por ejecución con `SKIP LOCKED`, lease y reintentos acotados. Cada sincronización reemplaza la ventana de manera atómica cuando se obtiene la respuesta de GitHub. El límite se ajusta con `MAX_IMPORT_COMMITS` entre 1 y 100.
 - La integración usa GitHub REST. No clona ni ejecuta código importado. Para merges muestra el parche suministrado por GitHub y enumera sus padres. Los parches pueden omitirse para binarios o cambios grandes.
-- El espacio usa un token compartido pensado para un solo equipo. Blame, análisis de errores, bisect, informes e identidad por usuario quedan pendientes. La búsqueda cubre la ventana importada.
+- El espacio usa un token compartido pensado para un solo equipo. Blame, análisis de stack traces, bisect automatizado, expedientes compartidos e identidad por usuario quedan pendientes. La búsqueda cubre la ventana importada.
 - El binding `DB` usa Hyperdrive con `tokio-postgres` sobre sockets de Workers. La configuración versionada tiene un ID de marcador para desarrollo local. El despliegue remoto y la provisión de recursos quedan para la siguiente etapa.
 
 ## Verificación

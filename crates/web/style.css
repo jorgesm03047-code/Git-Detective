@@ -8,3 +8,14 @@ main{max-width:1280px;margin:auto;padding:0 max(4vw,18px) 52px}.hero{padding:48p
 .repo-head{border-bottom:1px solid var(--border)}.repo-head .controls,.paging{margin-top:14px}.search,.history>.paging,.history>p{margin:14px 20px}.commits button{width:100%;display:flex;align-items:baseline;gap:16px;text-align:left;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:11px 20px;overflow-wrap:anywhere}.commits button:hover{background:#2a2824}.hash{font:13px var(--mono);color:var(--accent)}small{display:block;color:var(--muted);font-size:12px}.error{color:#f1a29a}.status:empty,.error:empty{display:none}
 .detail{border-top:1px solid var(--border)}.detail h2{flex:1}.message{white-space:pre-wrap;overflow-wrap:anywhere}.detail .mono{color:var(--accent)}details{border:1px solid var(--border);margin:10px 0;background:var(--surface)}summary{padding:10px;cursor:pointer;overflow-wrap:anywhere}.diff{overflow:auto;background:#161616;font:12px/1.65 var(--mono);max-height:520px}.diff>div{display:grid;grid-template-columns:4em 4em 1fr;min-width:max-content}.diff span{text-align:right;padding-right:10px;color:var(--muted)}.diff code{white-space:pre;padding:0 10px}.added{background:#403521;color:#ffe0a6}.removed{background:#482927;color:#ffc5bf}.hunk{background:#2c2b28;color:#ddc6a0}
 @media(max-width:670px){.workspace{grid-template-columns:1fr}.workspace aside{border-right:0;border-bottom:1px solid var(--border)}.mast-note{display:none}.hero{padding-top:35px}.controls input{min-width:0;width:100%;flex-basis:100%}}
+.investigation{padding:20px;border-bottom:1px solid var(--border)}
+.tool-body{padding:0 14px 14px;overflow-wrap:anywhere}
+.tool-body>button{margin-top:12px}
+.tool-body form label,.tool-body>label{display:block;margin:10px 0}
+.tool-body input,.tool-body select,.tool-body textarea{display:block;width:100%;min-width:0;margin-top:5px}
+.tool-body select,.tool-body textarea{max-width:100%;font:inherit;color:var(--text);background:#202020;border:1px solid var(--border);border-radius:5px;padding:8px 12px}
+.tool-body textarea{min-height:80px;resize:vertical}
+.candidates{padding-left:26px}
+.candidates>li{padding:8px 0;border-bottom:1px solid var(--border)}
+.candidates a,.candidates strong{margin-right:10px;font-family:var(--mono)}
+.candidates ul{color:var(--muted);padding-left:17px}

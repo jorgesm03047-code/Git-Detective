@@ -191,6 +191,60 @@ async fn detail(
     ))
 }
 
+#[derive(Deserialize)]
+struct Analysis {
+    path: String,
+    terms: String,
+}
+
+#[worker::send]
+async fn snapshot(
+    State(env): State<Env>,
+    headers: HeaderMap,
+    Path(id): Path<i32>,
+) -> Result<impl IntoResponse, ApiError> {
+    authorize(&env, &headers)?;
+    db::repository(&env, id).await?;
+    Ok(Json(db::snapshot(&env, id).await?))
+}
+
+#[worker::send]
+async fn analyze(
+    State(env): State<Env>,
+    headers: HeaderMap,
+    Path(id): Path<i32>,
+    Json(input): Json<Analysis>,
+) -> Result<impl IntoResponse, ApiError> {
+    authorize(&env, &headers)?;
+    let path = input.path.trim();
+    let terms = input.terms.trim();
+    if path.len() > 400
+        || terms.len() > 200
+        || (path.is_empty() && terms.is_empty())
+        || path.contains('\\')
+        || path.chars().any(char::is_control)
+        || (!path.is_empty()
+            && path
+                .split('/')
+                .any(|segment| matches!(segment, "" | "." | "..")))
+    {
+        return Err(ApiError::bad(
+            "Introduce una ruta relativa al repositorio o términos de búsqueda válidos.",
+        ));
+    }
+    let repo = db::repository(&env, id).await?;
+    let commits = db::snapshot(&env, id).await?;
+    let touched = match commits.first() {
+        Some(head) if !path.is_empty() => {
+            github::touching(&env, &repo.owner, &repo.name, &head.sha, path).await?
+        }
+        _ => Default::default(),
+    };
+    Ok(Json(detective_core::suspects(
+        commits, &touched, path, terms,
+    )))
+}
+
 #[event(fetch)]
 async fn fetch(
     request: worker::HttpRequest,
@@ -200,6 +254,8 @@ async fn fetch(
     let app = Router::new()
         .route("/health", get(|| async { Json(json!({"status": "ok"})) }))
         .route("/ready", get(ready))
+        .route("/api/v1/repositories/{id}/snapshot", get(snapshot))
+        .route("/api/v1/repositories/{id}/suspects", post(analyze))
         .route("/api/v1/repositories", get(list).post(import))
         .route("/api/v1/repositories/{id}", get(repository))
         .route("/api/v1/repositories/{id}/sync", post(sync))

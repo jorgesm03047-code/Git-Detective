@@ -267,3 +267,16 @@ pub async fn fail(env: &Env, job: &Job, error: &ApiError) -> Result<(), ApiError
     .await?;
     Ok(())
 }
+
+pub async fn snapshot(env: &Env, id: i32) -> Result<Vec<Commit>, ApiError> {
+    query(
+        env,
+        "SELECT to_jsonb(c) - 'repository_id' - 'position' FROM commits c
+        WHERE repository_id = $1 ORDER BY position, sha LIMIT 100",
+        &[(&id, Type::INT4)],
+    )
+    .await?
+    .into_iter()
+    .map(decode)
+    .collect()
+}

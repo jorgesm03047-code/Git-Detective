@@ -10,3 +10,4 @@ leptos = { version = "0.8", features = ["csr"] }
 serde.workspace = true
 serde_json.workspace = true
 url = "2"
+web-sys = { version = "0.3", features = ["Window", "Storage"] }

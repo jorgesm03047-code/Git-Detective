@@ -1,3 +1,5 @@
+mod investigation;
+
 use detective_core::{CommitDetail, Repository, Timeline};
 use gloo_net::http::Request;
 use leptos::{prelude::*, task::spawn_local};
@@ -232,6 +234,7 @@ fn App() -> impl IntoView {
                                     }>"Volver a sincronizar"</button>
                                 </div>
                             </div>
+                            <investigation::Investigation id=id origin=commit_origin.clone() access=token />
                             <form class="controls search" on:submit=move |ev| { ev.prevent_default(); load(id, 1); }>
                                 <input aria-label="Buscar en el historial" placeholder="Mensaje, autor o hash" maxlength="200" on:input=move |ev| query.set(event_target_value(&ev)) prop:value=move || query.get() />
                                 <button disabled=move || busy.get()>"Buscar"</button>
