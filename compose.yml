@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: detective
+      POSTGRES_USER: detective
+      POSTGRES_PASSWORD: detective-local
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - detective-data:/var/lib/postgresql/data
+      - ./migrations/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U detective -d detective"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  detective-data:

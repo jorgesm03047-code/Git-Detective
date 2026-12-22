@@ -1,0 +1,4 @@
+# Crea un valor local de al menos 24 caracteres y escríbelo en .dev.vars.
+ACCESS_TOKEN=
+# Opcional. Token de GitHub con acceso exclusivo a datos públicos.
+GITHUB_TOKEN=

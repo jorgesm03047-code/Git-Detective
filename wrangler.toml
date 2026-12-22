@@ -1,0 +1,26 @@
+name = "git-detective"
+main = "crates/edge/build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[build]
+command = "bash scripts/build.sh"
+
+[assets]
+directory = "./dist"
+run_worker_first = ["/api/*", "/health", "/ready"]
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+MAX_IMPORT_COMMITS = "100"
+
+# Placeholder for local development. Supply the actual binding ID before deployment.
+[[hyperdrive]]
+binding = "DB"
+id = "00000000000000000000000000000000"

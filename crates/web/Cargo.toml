@@ -1,0 +1,12 @@
+[package]
+name = "detective-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+detective-core = { path = "../core" }
+gloo-net = { version = "0.6", default-features = false, features = ["http", "json"] }
+leptos = { version = "0.8", features = ["csr"] }
+serde.workspace = true
+serde_json.workspace = true
+url = "2"
