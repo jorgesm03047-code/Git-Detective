@@ -26,6 +26,22 @@ Abre `http://localhost:8787` e introduce el valor local de `ACCESS_TOKEN`. Puede
 
 Tras importar un repositorio, dispara el evento programado con `curl -fsS http://localhost:8787/__scheduled` y pulsa **Actualizar estado**. La página de diagnóstico `/health` comprueba el Worker y `/ready` comprueba el esquema de PostgreSQL.
 
+## Bisect automático en local
+
+El proceso local de investigación usa Docker como entorno separado y Wrangler para la aplicación. En macOS puedes usar Colima con `colima start --mount none`. Ten el servidor de Wrangler del apartado anterior en marcha y, en otra terminal:
+
+```sh
+docker pull node:24-bookworm-slim
+npm run local
+```
+
+Abre `http://localhost:8788` y desbloquea el espacio con el mismo token local. En **Investigar una regresión**, introduce una URL pública de GitHub, los hashes completos de un commit bueno y uno malo, y una prueba de shell. Usa **Cargar regresión de ejemplo** para reproducir el caso de casillas de [Marked #4045](https://github.com/markedjs/marked/issues/4045).
+
+- La prueba se ejecuta en la raíz de cada revisión con Node.js 24 y utilidades de shell. Debe devolver `0` si pasa, `1` si reproduce el fallo y `125` si la revisión no se puede probar. Otros códigos se registran como indeterminados.
+- El proceso comprueba los extremos y divide el grafo de commits. Cada revisión usa un contenedor nuevo sin red, montajes del host ni acceso al daemon. El límite es 30 segundos por prueba, 20 ejecuciones por investigación y un rango de hasta 255 revisiones con ascendencia completa. La prueba debe funcionar con las dependencias disponibles sin red.
+- El resultado incluye las revisiones probadas y su salida, el enlace al commit y el informe Markdown. Descarga el informe para conservarlo después de reiniciar el proceso local. El resultado es ambiguo cuando las pruebas completadas no aíslan un único commit.
+- La ejecución automática es local y está separada del Worker. El servidor escucha en loopback y requiere el token local para crear o consultar investigaciones.
+
 ## API
 
 Todas las rutas `/api/v1/*` requieren `Authorization: Bearer <ACCESS_TOKEN>`.
@@ -59,7 +75,7 @@ Las rutas de investigación requieren el mismo token del espacio.
 - `detective-core` comparte contratos y validación. `detective-edge` conecta el evento HTTP de Workers con el router Axum, sin abrir un servidor TCP de Axum. `detective-web` ejecuta Leptos en el navegador y Wrangler sirve sus recursos estáticos.
 - PostgreSQL conserva la ventana actual y el estado de sincronización. Cron reclama un repositorio por ejecución con `SKIP LOCKED`, lease y reintentos acotados. Cada sincronización reemplaza la ventana de manera atómica cuando se obtiene la respuesta de GitHub. El límite se ajusta con `MAX_IMPORT_COMMITS` entre 1 y 100.
 - La integración usa GitHub REST. No clona ni ejecuta código importado. Para merges muestra el parche suministrado por GitHub y enumera sus padres. Los parches pueden omitirse para binarios o cambios grandes.
-- El espacio usa un token compartido pensado para un solo equipo. Blame, análisis de stack traces, bisect automatizado, expedientes compartidos e identidad por usuario quedan pendientes. La búsqueda cubre la ventana importada.
+- El espacio usa un token compartido pensado para un solo equipo. Blame, análisis de stack traces, expedientes compartidos e identidad por usuario quedan pendientes. La búsqueda cubre la ventana importada.
 - El binding `DB` usa Hyperdrive con `tokio-postgres` sobre sockets de Workers. La configuración versionada tiene un ID de marcador para desarrollo local. El despliegue remoto y la provisión de recursos quedan para la siguiente etapa.
 
 ## Verificación
@@ -76,3 +92,5 @@ La prueba de integración usa un repositorio público real y consume cuota de Gi
 ```sh
 DETECTIVE_ACCESS_TOKEN="$(sed -n 's/^ACCESS_TOKEN=//p' .dev.vars)" python3 scripts/smoke.py
 ```
+
+Para repetir la prueba de bisect automático con el caso de Marked usa `node scripts/smoke-automatic.mjs` mientras la aplicación local escucha en el puerto 8788.

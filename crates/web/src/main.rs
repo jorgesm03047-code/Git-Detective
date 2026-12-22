@@ -1,3 +1,4 @@
+mod automatic;
 mod investigation;
 
 use detective_core::{CommitDetail, Repository, Timeline};
@@ -140,8 +141,8 @@ fn App() -> impl IntoView {
         </header>
         <main>
             <section class="hero">
-                <h1>"Investiga el historial."</h1>
-                <p>"Revisa qué cambió, quién lo cambió y en qué commit." </p>
+                <h1>"Encuentra el commit que introdujo el fallo."</h1>
+                <p>"Ejecuta una prueba sobre el historial y obtén el informe de la regresión." </p>
                 <form on:submit=move |ev| {
                     ev.prevent_default();
                     token.set(token_input.get_untracked());
@@ -158,6 +159,12 @@ fn App() -> impl IntoView {
                         <button disabled=move || busy.get()>"Abrir espacio"</button>
                     </div>
                 </form>
+                <p class="status" role="status">{move || if busy.get() { "Cargando…" } else { "" }}</p>
+                <p class="error" role="alert">{move || error.get()}</p>
+            </section>
+            <automatic::Automatic access=token />
+            <section class="repository-import">
+                <h2>"Explorar un repositorio"</h2>
                 <form on:submit=move |ev| {
                     ev.prevent_default();
                     if busy.get_untracked() || token.get_untracked().is_empty() { return; }
@@ -181,8 +188,6 @@ fn App() -> impl IntoView {
                         <button class="primary" disabled=move || busy.get() || token.get().is_empty()>"Importar repositorio"</button>
                     </div>
                 </form>
-                <p class="status" role="status">{move || if busy.get() { "Cargando…" } else { "" }}</p>
-                <p class="error" role="alert">{move || error.get()}</p>
             </section>
             <div class="workspace">
                 <aside>
