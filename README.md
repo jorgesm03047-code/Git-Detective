@@ -35,7 +35,7 @@ docker pull node:24-bookworm-slim
 npm run local
 ```
 
-Abre `http://localhost:8788` y desbloquea el espacio con el mismo token local. En **Investigar una regresión**, introduce una URL pública de GitHub, los hashes completos de un commit bueno y uno malo, y una prueba de shell. Usa **Cargar regresión de ejemplo** para reproducir el caso de casillas de [Marked #4045](https://github.com/markedjs/marked/issues/4045).
+Abre `http://localhost:8788` y desbloquea el espacio con el mismo token local. En **Investigar una regresión**, introduce una URL pública de GitHub, los hashes completos de un commit bueno y uno malo, y una prueba de shell. Usa **Ejecutar ejemplo real** para reproducir el caso de casillas de [Marked #4045](https://github.com/markedjs/marked/issues/4045).
 
 - La prueba se ejecuta en la raíz de cada revisión con Node.js 24 y utilidades de shell. Debe devolver `0` si pasa, `1` si reproduce el fallo y `125` si la revisión no se puede probar. Otros códigos se registran como indeterminados.
 - El proceso comprueba los extremos y divide el grafo de commits. Cada revisión usa un contenedor nuevo sin red, montajes del host ni acceso al daemon. El límite es 30 segundos por prueba, 20 ejecuciones por investigación y un rango de hasta 255 revisiones con ascendencia completa. La prueba debe funcionar con las dependencias disponibles sin red.

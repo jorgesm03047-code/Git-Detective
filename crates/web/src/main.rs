@@ -156,13 +156,14 @@ fn App() -> impl IntoView {
                     <label for="access">"Token de acceso"</label>
                     <div class="controls">
                         <input id="access" type="password" required minlength="24" autocomplete="off" prop:value=move || token_input.get() on:input=move |ev| token_input.set(event_target_value(&ev)) />
-                        <button disabled=move || busy.get()>"Abrir espacio"</button>
+                        <button disabled=move || busy.get()>"Desbloquear"</button>
                     </div>
                 </form>
                 <p class="status" role="status">{move || if busy.get() { "Cargando…" } else { "" }}</p>
                 <p class="error" role="alert">{move || error.get()}</p>
             </section>
             <automatic::Automatic access=token />
+            <details class="explorer"><summary>"Explorar historial y herramientas manuales"</summary>
             <section class="repository-import">
                 <h2>"Explorar un repositorio"</h2>
                 <form on:submit=move |ev| {
@@ -296,6 +297,7 @@ fn App() -> impl IntoView {
                     })}
                 </section>
             </div>
+            </details>
         </main>
     }
 }
